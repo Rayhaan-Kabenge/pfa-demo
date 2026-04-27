@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>P · F · A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Audiowide&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c1: #ff00e5;   /* magenta */
+    --c2: #00f0ff;   /* cyan */
+    --c3: #ffe600;   /* yellow */
+    --c4: #00ff85;   /* green */
+    --c5: #ff5500;   /* orange */
+    --bg: #04020a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: 'Audiowide', sans-serif;
+    cursor: crosshair;
+  }
+
+  /* === Background gradient sky === */
+  .sky {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 70%, rgba(255,0,229,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 90%, rgba(0,240,255,0.25) 0%, transparent 60%),
+      linear-gradient(180deg, #04020a 0%, #100428 40%, #2a0a4a 70%, #ff00e5 100%);
+    z-index: 0;
+  }
+
+  /* === Sun behind the letters === */
+  .sun {
+    position: fixed;
+    bottom: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffe600 0%, #ff5500 50%, #ff00e5 100%);
+    filter: blur(2px);
+    box-shadow: 0 0 120px rgba(255, 100, 0, 0.6);
+    z-index: 1;
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+
+  /* Horizontal lines slicing the sun */
+  .sun::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 30px,
+      var(--bg) 30px,
+      var(--bg) 36px
+    );
+    mask: radial-gradient(circle, black 50%, transparent 51%);
+    -webkit-mask: radial-gradient(circle, black 50%, transparent 51%);
+    opacity: 0.9;
+  }
+
+  @keyframes sunPulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.04); }
+  }
+
+  /* === Neon grid floor === */
+  .grid {
+    position: fixed;
+    bottom: -10%;
+    left: 50%;
+    width: 300vw;
+    height: 70vh;
+    transform: translateX(-50%) perspective(600px) rotateX(60deg);
+    transform-origin: bottom center;
+    background-image:
+      linear-gradient(0deg, transparent 0%, var(--c1) 100%),
+      repeating-linear-gradient(90deg, transparent 0 calc(2vw - 1px), var(--c2) calc(2vw - 1px) 2vw),
+      repeating-linear-gradient(0deg, transparent 0 calc(2vw - 1px), var(--c2) calc(2vw - 1px) 2vw);
+    background-blend-mode: multiply;
+    animation: gridScroll 1.5s linear infinite;
+    z-index: 2;
+    box-shadow: 0 -2px 30px rgba(255,0,229,0.6);
+  }
+
+  @keyframes gridScroll {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to   { background-position: 0 0, 0 2vw, 0 2vw; }
+  }
+
+  /* === Floating particles === */
+  canvas#stars {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* === Main 3D letter stage === */
+  .stage {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+    z-index: 10;
+  }
+
+  .word {
+    display: flex;
+    gap: clamp(20px, 4vw, 60px);
+    transform-style: preserve-3d;
+    animation: floatWord 6s ease-in-out infinite;
+  }
+
+  @keyframes floatWord {
+    0%, 100% { transform: translateY(0) rotateY(-15deg); }
+    50%      { transform: translateY(-15px) rotateY(15deg); }
+  }
+
+  .letter {
+    position: relative;
+    font-family: 'Audiowide', sans-serif;
+    font-size: clamp(80px, 18vw, 260px);
+    line-height: 1;
+    color: white;
+    transform-style: preserve-3d;
+    animation: spin 8s ease-in-out infinite;
+  }
+
+  .letter:nth-child(1) { animation-delay: 0s; }
+  .letter:nth-child(2) { animation-delay: 0.4s; }
+  .letter:nth-child(3) { animation-delay: 0.8s; }
+
+  @keyframes spin {
+    0%   { transform: rotateY(0deg) rotateX(0deg); }
+    25%  { transform: rotateY(180deg) rotateX(10deg); }
+    50%  { transform: rotateY(360deg) rotateX(0deg); }
+    75%  { transform: rotateY(540deg) rotateX(-10deg); }
+    100% { transform: rotateY(720deg) rotateX(0deg); }
+  }
+
+  /* The visible front face with neon glow + color cycle */
+  .letter .face {
+    position: relative;
+    display: inline-block;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 40%, var(--c2) 41%, var(--c1) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 8px var(--c2)) drop-shadow(0 0 20px var(--c1));
+    animation: hueShift 4s linear infinite, flash 0.8s steps(2, end) infinite;
+  }
+
+  @keyframes hueShift {
+    0%   { filter: drop-shadow(0 0 10px #00f0ff) drop-shadow(0 0 25px #ff00e5) hue-rotate(0deg); }
+    100% { filter: drop-shadow(0 0 10px #00f0ff) drop-shadow(0 0 25px #ff00e5) hue-rotate(360deg); }
+  }
+
+  @keyframes flash {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.85; }
+  }
+
+  /* 3D depth layers (echoes behind the front face) */
+  .letter .echo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    color: transparent;
+    pointer-events: none;
+    -webkit-text-stroke: 1px currentColor;
+  }
+  .letter .echo:nth-of-type(1) { color: var(--c1); transform: translateZ(-10px) translate(4px, 4px); opacity: 0.9; }
+  .letter .echo:nth-of-type(2) { color: var(--c2); transform: translateZ(-20px) translate(8px, 8px); opacity: 0.7; }
+  .letter .echo:nth-of-type(3) { color: var(--c3); transform: translateZ(-30px) translate(12px, 12px); opacity: 0.5; }
+  .letter .echo:nth-of-type(4) { color: var(--c4); transform: translateZ(-40px) translate(16px, 16px); opacity: 0.35; }
+  .letter .echo:nth-of-type(5) { color: var(--c5); transform: translateZ(-50px) translate(20px, 20px); opacity: 0.2; }
+
+  /* === Scanline overlay === */
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.15) 0px,
+      rgba(0,0,0,0.15) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 50;
+    mix-blend-mode: multiply;
+  }
+
+  /* CRT vignette */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+    pointer-events: none;
+    z-index: 51;
+  }
+
+  /* === Caption === */
+  .caption {
+    position: fixed;
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'Major Mono Display', monospace;
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    z-index: 60;
+    text-transform: uppercase;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 0.4; }
+    50%      { opacity: 0.9; }
+  }
+
+  .hint {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    font-family: 'Major Mono Display', monospace;
+    color: rgba(255,255,255,0.5);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    z-index: 60;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="sun"></div>
+<div class="grid"></div>
+<canvas id="stars"></canvas>
+
+<div class="stage">
+  <div class="word" id="word">
+    <div class="letter">
+      <span class="echo">P</span>
+      <span class="echo">P</span>
+      <span class="echo">P</span>
+      <span class="echo">P</span>
+      <span class="echo">P</span>
+      <span class="face">P</span>
+    </div>
+    <div class="letter">
+      <span class="echo">F</span>
+      <span class="echo">F</span>
+      <span class="echo">F</span>
+      <span class="echo">F</span>
+      <span class="echo">F</span>
+      <span class="face">F</span>
+    </div>
+    <div class="letter">
+      <span class="echo">A</span>
+      <span class="echo">A</span>
+      <span class="echo">A</span>
+      <span class="echo">A</span>
+      <span class="echo">A</span>
+      <span class="face">A</span>
+    </div>
+  </div>
+</div>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<div class="hint">click · to · burst</div>
+<div class="caption">— transmission · pfa · 2026 —</div>
+
+<script>
+  // ===== Floating particles / stars =====
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const colors = ['#ff00e5', '#00f0ff', '#ffe600', '#00ff85', '#ff5500', '#ffffff'];
+
+  function createParticle(x, y, burst = false) {
+    return {
+      x: x ?? Math.random() * W,
+      y: y ?? Math.random() * H,
+      vx: burst ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 0.4,
+      vy: burst ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 0.4 - 0.2,
+      r: Math.random() * 2 + 0.5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: burst ? 60 : Infinity,
+      maxLife: 60
+    };
+  }
+
+  // initial ambient particles
+  for (let i = 0; i < 120; i++) particles.push(createParticle());
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    particles = particles.filter(p => p.life > 0);
+
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.life !== Infinity) p.life--;
+
+      // wrap ambient particles
+      if (p.life === Infinity) {
+        if (p.x < 0) p.x = W;
+        if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H;
+        if (p.y > H) p.y = 0;
+      }
+
+      const alpha = p.life === Infinity ? 0.8 : p.life / p.maxLife;
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = p.color;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // ===== Click to burst =====
+  document.addEventListener('click', (e) => {
+    for (let i = 0; i < 60; i++) {
+      particles.push(createParticle(e.clientX, e.clientY, true));
+    }
+    // brief flash
+    document.body.animate(
+      [{ filter: 'brightness(2.5) saturate(2)' }, { filter: 'brightness(1) saturate(1)' }],
+      { duration: 400, easing: 'ease-out' }
+    );
+  });
+
+  // ===== Subtle parallax on mouse move =====
+  const word = document.getElementById('word');
+  document.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / W - 0.5) * 30;
+    const y = (e.clientY / H - 0.5) * 20;
+    word.style.transform = `translate(${x}px, ${y}px)`;
+  });
+</script>
+
+</body>
+</html>
